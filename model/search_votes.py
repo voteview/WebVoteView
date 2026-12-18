@@ -317,7 +317,9 @@ def query(qtext, startdate=None, enddate=None, chamber=None,
                 next_id = sort_skip + row_limit
             break
 
-    if need_score:
+    # Only re-rank by relevance when the results were fetched in relevance
+    # order; a Newest/Oldest sort must keep its date order.
+    if need_score and (sort_score or not jsapi):
         key_vote_boost = 2
         mr.sort(key=lambda x: -x["score"] - key_vote_boost * int(bool(x.get("key_flags", []))))
 
